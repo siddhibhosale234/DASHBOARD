@@ -1,0 +1,2951 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="carbon">
+  <title>Export Buyer Generation &amp; Outreach Automation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --on-primary: #ffffff;
+      --primary-hover: #0043ce;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Semantic containers & high-contrast states */
+      --positive: #198038;
+      --positive-container: #defbe6;
+      --warning: #8a5300;
+      --warning-container: #fcf4d6;
+      --error-container: #fff1f1;
+      --focus: #0f62fe;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+      --notify-bar: 3px solid var(--primary);
+
+      /* Type scale (Dashboard) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: var(--body-size);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1320px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Carbon Typography */
+    .headline {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      letter-spacing: 0;
+      line-height: 1.2;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .headline-display { font-size: var(--display-size); }
+    .headline-section { font-size: var(--headline-size); }
+    .headline strong { font-weight: 600; }
+
+    .small-heading {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.3;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .helper-text {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    .mono-num {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Header & Global Toolbar */
+    .masthead {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      padding-bottom: var(--space-lg);
+      border-bottom: var(--rule);
+      align-items: end;
+    }
+    .masthead-intro {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .masthead-desc {
+      max-width: 65ch;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .masthead-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+      justify-content: flex-start;
+    }
+
+    /* Flat gray layers (Carbon #1) */
+    .layer {
+      background: var(--surface-container);
+      border-radius: 0;
+      padding: var(--space-md);
+    }
+    .layer .layer {
+      background: var(--surface-container-high);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      border-radius: 0;
+    }
+    .kpi-tile.is-indicated {
+      border-bottom: var(--indicator);
+    }
+    .key-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: 2rem;
+      line-height: 1.15;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Notification Strip */
+    .notify-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--surface-container);
+      padding: var(--space-sm) var(--space-md);
+      border-left: 3px solid var(--primary);
+      transition: opacity var(--dur-short) var(--ease-out);
+    }
+    .notify-strip.is-positive { border-left-color: var(--positive); }
+    .notify-strip.is-warning { border-left-color: var(--warning); }
+    .notify-strip.is-error { border-left-color: var(--error); }
+    .notify-content {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      color: var(--on-surface);
+    }
+    .notify-icon { flex-shrink: 0; }
+    .notify-strip.is-primary .notify-icon { color: var(--primary); }
+    .notify-strip.is-positive .notify-icon { color: var(--positive); }
+    .notify-strip.is-warning .notify-icon { color: var(--warning); }
+    .notify-strip.is-error .notify-icon { color: var(--error); }
+
+    /* Section Headings */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-md);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    /* Analytics Asymmetric Grid */
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-lg);
+    }
+    .chart-panel {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .chart-box {
+      position: relative;
+      width: 100%;
+      min-height: 260px;
+      height: 260px;
+    }
+
+    /* Inputs & Form Controls */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+    .input-ctrl, .select-ctrl, .textarea-ctrl {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border: none;
+      border-bottom: var(--field-rule);
+      border-radius: 0;
+      padding: 0 var(--space-md);
+      height: 40px;
+      width: 100%;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .layer .input-ctrl,
+    .layer .select-ctrl,
+    .layer .textarea-ctrl {
+      background: var(--background);
+    }
+    .select-ctrl {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+    .textarea-ctrl {
+      height: auto;
+      min-height: 132px;
+      padding: var(--space-sm) var(--space-md);
+      resize: vertical;
+      line-height: 1.5;
+    }
+    .input-ctrl:hover, .select-ctrl:hover, .textarea-ctrl:hover {
+      background: var(--surface-container-high);
+    }
+    .input-ctrl.has-error, .select-ctrl.has-error, .textarea-ctrl.has-error {
+      border-bottom: 2px solid var(--error);
+    }
+    .field-error {
+      font-size: 0.75rem;
+      color: var(--error);
+      min-height: 1rem;
+    }
+
+    /* Carbon Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      min-height: 40px;
+      padding: var(--space-sm) var(--space-xl) var(--space-sm) var(--space-md);
+      border-radius: 0;
+      border: 1px solid transparent;
+      font-weight: 400;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn-compact {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+    .btn-secondary {
+      background: transparent;
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--primary);
+      padding-left: var(--space-sm);
+      padding-right: var(--space-sm);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+    .btn-danger-outline {
+      background: transparent;
+      color: var(--error);
+      border-color: var(--error);
+    }
+    .btn-danger-outline:hover:not(:disabled) {
+      background: var(--error-container);
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Carbon Tabs */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: var(--rule);
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      color: var(--on-surface-variant);
+      font-weight: 400;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .tab-btn:hover {
+      color: var(--on-surface);
+      background: var(--surface-container);
+    }
+    .tab-btn.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.is-active {
+      display: block;
+    }
+
+    /* Workbench Layouts */
+    .workbench-split {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    /* Checkbox Group */
+    .check-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      background: var(--background);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      cursor: pointer;
+    }
+    .check-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: var(--space-xs);
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Tags (Carbon 24px pills) */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .tag-blue {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .tag-green {
+      background: var(--positive-container);
+      color: var(--positive);
+    }
+    .tag-amber {
+      background: var(--warning-container);
+      color: var(--warning);
+    }
+    .tag-red {
+      background: var(--error-container);
+      color: var(--error);
+    }
+    .tag-neutral {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    /* Upload Drop Zone */
+    .upload-box {
+      border: 1px dashed var(--outline);
+      background: var(--background);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      align-items: flex-start;
+    }
+
+    /* List separation */
+    .rule-list > * + * {
+      border-top: var(--rule);
+      padding-top: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+
+    /* Email Preview Box */
+    .email-preview {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .email-preview-meta {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .email-preview-body {
+      white-space: pre-wrap;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      line-height: 1.55;
+      max-width: 65ch;
+    }
+
+    /* Ledger Controls & Table */
+    .ledger-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+    }
+    .ledger-layout.has-inspector {
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    }
+    .table-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: end;
+      justify-content: space-between;
+      margin-bottom: var(--space-md);
+    }
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .filter-btn {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-xs) var(--space-md);
+      min-height: 40px;
+      cursor: pointer;
+      font-size: 0.875rem;
+    }
+    .filter-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .filter-btn.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-bottom: var(--indicator);
+      font-weight: 600;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      border-top: var(--rule);
+      border-bottom: var(--rule);
+    }
+    table.carbon-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+    .carbon-table thead th {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: var(--space-sm) var(--space-md);
+      white-space: nowrap;
+      border-bottom: var(--rule);
+    }
+    .carbon-table th.num, .carbon-table td.num {
+      text-align: right;
+    }
+    .sort-trigger {
+      background: transparent;
+      border: none;
+      padding: 0;
+      font: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
+      color: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .carbon-table tbody tr {
+      background: var(--background);
+      border-bottom: var(--rule);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .carbon-table tbody tr:nth-child(even) {
+      background: var(--surface-container-low);
+    }
+    .carbon-table tbody tr:hover {
+      background: var(--surface-container-high);
+    }
+    .carbon-table tbody tr.is-selected {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .carbon-table tbody td {
+      padding: var(--space-sm) var(--space-md);
+      vertical-align: top;
+    }
+
+    /* Inspector Panel */
+    .inspector-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-left: var(--indicator);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      container-type: inline-size;
+    }
+    .inspector-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-sm);
+    }
+    @container (min-width: 380px) {
+      .inspector-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+    }
+
+    /* Empty State */
+    .empty-state {
+      background: var(--surface-container);
+      padding: var(--space-xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      align-items: flex-start;
+    }
+
+    /* Source Footer */
+    .source-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.8125rem;
+    }
+
+    @media (max-width: 960px) {
+      .masthead,
+      .analytics-grid,
+      .workbench-split,
+      .ledger-layout.has-inspector {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .btn {
+        width: 100%;
+      }
+      .masthead-controls .btn {
+        width: auto;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Masthead -->
+    <header class="masthead">
+      <div class="masthead-intro">
+        <p class="label">Indian Export Operations · Buyer Intelligence &amp; Outreach Pipeline</p>
+        <h1 class="headline headline-display">Export Buyer Generation &amp; <strong>Outreach Automation</strong></h1>
+        <p class="masthead-desc">
+          Discover overseas buyers for Indian home decor and singing bowls across search engines, LinkedIn, and trade directories; validate email deliverability, classify B2B versus individual leads with Gemini AI, eliminate duplicates, and dispatch Gmail outreach with PDF product catalogues.
+        </p>
+      </div>
+      <div class="masthead-controls">
+        <div class="field" style="min-width: 210px;">
+          <label for="global-product-filter">Product Category Focus</label>
+          <select id="global-product-filter" class="select-ctrl" onchange="setGlobalProductFilter(this.value)">
+            <option value="ALL">All Export Categories</option>
+            <option value="Singing Bowls">Singing Bowls</option>
+            <option value="Home Decor &amp; Lamps">Home Decor &amp; Lamps</option>
+            <option value="Artisanal Brassware">Artisanal Brassware</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-secondary btn-compact" onclick="runFullAutomationPipeline()">
+          <span>Run Full Pipeline</span>
+          <i data-lucide="play" width="16" height="16" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="btn btn-primary btn-compact" onclick="exportCleanCsv()">
+          <span>Export B2B CSV</span>
+          <i data-lucide="download" width="16" height="16" aria-hidden="true"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Inline Status Notification -->
+    <div id="status-banner" class="notify-strip is-primary" role="status" aria-live="polite">
+      <div class="notify-content">
+        <i id="status-icon" class="notify-icon" data-lucide="info" width="18" height="18" aria-hidden="true"></i>
+        <span id="status-text">Pipeline loaded with 16 international buyer prospects across US and UK markets. Select a module below to discover, clean, or contact buyers.</span>
+      </div>
+      <button type="button" class="btn btn-ghost btn-compact" onclick="resetDemoState(this)">
+        <span>Reset Demo Data</span>
+      </button>
+    </div>
+
+    <!-- Top KPI Strip -->
+    <section aria-label="Pipeline key metrics">
+      <div class="kpi-grid">
+        <div class="kpi-tile">
+          <span class="label">Total Discovered Leads</span>
+          <span id="kpi-total" class="key-value">0</span>
+          <span id="kpi-total-sub" class="helper-text">Across Google, LinkedIn &amp; directories</span>
+        </div>
+        <div class="kpi-tile is-indicated">
+          <span class="label">Outreach-Ready B2B Buyers</span>
+          <span id="kpi-ready" class="key-value">0</span>
+          <span id="kpi-ready-sub" class="helper-text">Valid email · Unique · Gemini B2B</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="label">Duplicates Blocked</span>
+          <span id="kpi-dupes" class="key-value">0</span>
+          <span id="kpi-dupes-sub" class="helper-text">Email &amp; domain collisions prevented</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="label">Invalid / Individual Filtered</span>
+          <span id="kpi-filtered" class="key-value">0</span>
+          <span id="kpi-filtered-sub" class="helper-text">Syntax failures &amp; non-B2B leads</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="label">Gmail Dispatched (PDF)</span>
+          <span id="kpi-sent" class="key-value">0</span>
+          <span id="kpi-sent-sub" class="helper-text">With catalogue attachment &amp; log</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="label">Cold-Call Numbers Extracted</span>
+          <span id="kpi-phones" class="key-value">0</span>
+          <span id="kpi-phones-sub" class="helper-text">Showroom &amp; buyer direct lines</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reporting Analytics -->
+    <section aria-label="Reporting analytics">
+      <div class="section-head">
+        <div>
+          <h2 class="headline headline-section">Pipeline <strong>Reporting &amp; Analytics</strong></h2>
+          <p class="helper-text">Live conversion from multi-platform discovery through email validation, Gemini AI classification, and Gmail outreach.</p>
+        </div>
+        <span class="label" id="analytics-scope-label">Scope: All Export Categories</span>
+      </div>
+      <div class="analytics-grid">
+        <div class="chart-panel">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-sm);">
+            <div>
+              <h3 class="small-heading">Discovery Yield &amp; B2B Qualification by Source</h3>
+              <p class="label">Lead Count · Total Extracted vs Outreach-Ready B2B</p>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="source-chart" aria-label="Bar chart of leads by discovery source"></canvas>
+          </div>
+        </div>
+        <div class="chart-panel">
+          <div>
+            <h3 class="small-heading">Email Hygiene, AI Classification &amp; Outreach Status</h3>
+            <p class="label">Share of Active Pipeline Records</p>
+          </div>
+          <div class="chart-box">
+            <canvas id="status-chart" aria-label="Horizontal breakdown of email and classification states"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Automation Workbench -->
+    <section aria-label="Automation workbench">
+      <div class="section-head">
+        <div>
+          <h2 class="headline headline-section">Automation <strong>Workflow Modules</strong></h2>
+          <p class="helper-text">Run API-style discovery, ingest CSV lead files, audit data quality with Gemini AI, or dispatch Gmail outreach with PDF presentations.</p>
+        </div>
+      </div>
+
+      <div class="tab-bar" role="tablist" aria-label="Workflow modules">
+        <button type="button" role="tab" aria-selected="true" class="tab-btn is-active" id="tab-btn-discovery" onclick="switchModuleTab('discovery')">
+          <i data-lucide="globe" width="16" height="16" aria-hidden="true"></i>
+          <span>1. Buyer Discovery</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="tab-btn" id="tab-btn-upload" onclick="switchModuleTab('upload')">
+          <i data-lucide="upload" width="16" height="16" aria-hidden="true"></i>
+          <span>2. Lead Upload &amp; Extraction</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="tab-btn" id="tab-btn-hygiene" onclick="switchModuleTab('hygiene')">
+          <i data-lucide="shield-check" width="16" height="16" aria-hidden="true"></i>
+          <span>3. Validate, Deduplicate &amp; Gemini AI</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="tab-btn" id="tab-btn-outreach" onclick="switchModuleTab('outreach')">
+          <i data-lucide="mail" width="16" height="16" aria-hidden="true"></i>
+          <span>4. Gmail Outreach &amp; PDF</span>
+        </button>
+      </div>
+
+      <!-- Tab 1: Automated Buyer Discovery -->
+      <div id="tab-panel-discovery" class="tab-panel is-active">
+        <div class="workbench-split">
+          <div class="layer">
+            <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+              <div>
+                <h3 class="small-heading">Narrow Geographic &amp; Platform Discovery Runner</h3>
+                <p class="helper-text">Broad country queries dilute results across multiple time zones. Narrow from country to state and city—just as demonstrated for Houston, Texas—then sweep Google, LinkedIn, and B2B directories.</p>
+              </div>
+              <div class="form-grid-3">
+                <div class="field">
+                  <label for="disc-country">Target Country</label>
+                  <select id="disc-country" class="select-ctrl" onchange="updateDiscoveryStates(this.value)">
+                    <option value="United States">United States</option>
+                    <option value="United Kingdom">United Kingdom</option>
+                    <option value="Canada">Canada</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="disc-state">State / Region</label>
+                  <select id="disc-state" class="select-ctrl" onchange="updateDiscoveryCities(this.value)"></select>
+                </div>
+                <div class="field">
+                  <label for="disc-city">Target City</label>
+                  <select id="disc-city" class="select-ctrl"></select>
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="disc-product">Export Product Focus</label>
+                  <select id="disc-product" class="select-ctrl">
+                    <option value="Singing Bowls">Singing Bowls</option>
+                    <option value="Home Decor &amp; Lamps">Home Decor &amp; Lamps</option>
+                    <option value="Artisanal Brassware">Artisanal Brassware</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="disc-keyword">Buyer Title / Showroom Keyword</label>
+                  <input id="disc-keyword" class="input-ctrl" type="text" value="Showroom Buyer, Assistant Buyer, Wellness Store">
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Data Extraction Platforms</label>
+                <div class="check-grid">
+                  <label class="check-item">
+                    <input type="checkbox" id="src-google" checked>
+                    <span><strong>Google Maps &amp; Search</strong><br><span class="helper-text">Showroom websites, phone lines &amp; Contact Us emails</span></span>
+                  </label>
+                  <label class="check-item">
+                    <input type="checkbox" id="src-linkedin" checked>
+                    <span><strong>LinkedIn &amp; Extensions</strong><br><span class="helper-text">Buyer, Purchaser, CEO profiles (Lusha/Apollo style)</span></span>
+                  </label>
+                  <label class="check-item">
+                    <input type="checkbox" id="src-importyeti" checked>
+                    <span><strong>ImportYeti &amp; Trade Portals</strong><br><span class="helper-text">US shipment history, importers &amp; wholesalers</span></span>
+                  </label>
+                  <label class="check-item">
+                    <input type="checkbox" id="src-directories" checked>
+                    <span><strong>US/UK Directories</strong><br><span class="helper-text">Thomasnet, Faire, Yelp, Yellow Pages &amp; Chambers</span></span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary" onclick="runAutomatedDiscovery()">
+                  <span>Run Buyer Discovery Sweep</span>
+                  <i data-lucide="search" width="16" height="16" aria-hidden="true"></i>
+                </button>
+                <span id="discovery-feedback" class="helper-text"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="layer">
+            <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+              <span class="label">Field Playbook · Manual &amp; Cold-Calling Tricks</span>
+              <h3 class="small-heading">Non-Technical Sourcing &amp; Verification Notes</h3>
+              <div class="rule-list">
+                <div>
+                  <p style="margin: 0;"><strong>1. Mediator vs Manufacturer Entry</strong></p>
+                  <p class="helper-text">Mediators can source Indian singing bowls or lamps locally and focus solely on overseas buyer acquisition before scaling manufacturing.</p>
+                </div>
+                <div>
+                  <p style="margin: 0;"><strong>2. LinkedIn Connection Cadence</strong></p>
+                  <p class="helper-text">Search specific roles (<code>Buyer</code>, <code>Assistant Buyer</code>, <code>Casegoods Buyer</code>, <code>Import Manager</code>) and send 2–3 tailored connection requests daily from a credible exporter profile.</p>
+                </div>
+                <div>
+                  <p style="margin: 0;"><strong>3. Multi-Line Cold Calling</strong></p>
+                  <p class="helper-text">When showroom websites list only generic support emails, extract all listed telephone numbers. Call sequentially to request the purchasing manager’s direct email before sending the catalogue.</p>
+                </div>
+                <div>
+                  <p style="margin: 0;"><strong>4. ImportYeti &amp; Directory Cross-Checks</strong></p>
+                  <p class="helper-text">Inspect US firms with active 6-month shipment counts—many domestic suppliers also import directly from India.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Lead File Upload & Data Extraction -->
+      <div id="tab-panel-upload" class="tab-panel">
+        <div class="workbench-split">
+          <div class="layer">
+            <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+              <div>
+                <h3 class="small-heading">Upload Lead CSV / JSON or Extract Raw Records</h3>
+                <p class="helper-text">Ingest contact exports from directories, trade show exhibitor lists, or LinkedIn extension tools. Extracted emails, phones, companies, and cities flow straight into validation and duplicate checking.</p>
+              </div>
+              <div class="upload-box">
+                <div class="field" style="width: 100%;">
+                  <label for="lead-file-input">Select Local Lead File (.csv or .json)</label>
+                  <input id="lead-file-input" type="file" accept=".csv,.json,text/csv,application/json" onchange="handleLeadFileSelect(this)">
+                </div>
+                <p class="helper-text">Expected columns: <code>Company, Contact, Role, Email, Phone, City, State, Country, Product, Source</code>. Header order is detected automatically.</p>
+              </div>
+              <div class="field">
+                <label for="raw-csv-paste">Or Paste Raw CSV Rows for Extraction</label>
+                <textarea id="raw-csv-paste" class="textarea-ctrl" placeholder="Company,Contact,Role,Email,Phone,City,State,Country,Product,Source"></textarea>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary" onclick="extractAndImportCsvText()">
+                  <span>Extract &amp; Import Leads</span>
+                  <i data-lucide="file-plus" width="16" height="16" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="loadSampleCsvIntoBox()">
+                  <span>Load Trade Show Sample CSV</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="layer">
+            <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+              <span class="label">Contact Data Extraction Module</span>
+              <h3 class="small-heading">Last Extraction Summary</h3>
+              <div id="extraction-summary" class="rule-list">
+                <p class="helper-text">No custom batch uploaded yet this session. Upload a file or load the sample trade show CSV to preview parsed fields, extracted telephone numbers, and immediate duplicate flags.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Email Validation, Duplicate Detection & Gemini AI Classification -->
+      <div id="tab-panel-hygiene" class="tab-panel">
+        <div class="workbench-split">
+          <div class="layer">
+            <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+              <div>
+                <h3 class="small-heading">Data Quality, Duplicate Prevention &amp; Gemini AI</h3>
+                <p class="helper-text">Protect sender reputation before dispatching outreach. Remove invalid syntax and disposable domains, flag duplicate domains/emails, and classify B2B commercial buyers versus individual consumers.</p>
+              </div>
+              <div class="form-grid-2">
+                <div class="layer" style="display: flex; flex-direction: column; gap: var(--space-sm);">
+                  <span class="label">Module A · Email Validation</span>
+                  <p class="helper-text">Checks RFC syntax, invalid double-dots, missing TLD, and known disposable providers. Invalid leads are diverted to Cold-Call Only.</p>
+                  <button type="button" class="btn btn-secondary btn-compact" onclick="runEmailValidationPass()">
+                    <span>Validate All Emails</span>
+                    <i data-lucide="check-circle" width="16" height="16" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <div class="layer" style="display: flex; flex-direction: column; gap: var(--space-sm);">
+                  <span class="label">Module B · Duplicate Prevention</span>
+                  <p class="helper-text">Detects exact email matches, shared corporate domains, and identical company + city records across platforms.</p>
+                  <div class="btn-row">
+                    <button type="button" class="btn btn-secondary btn-compact" onclick="runDuplicateDetectionPass()">
+                      <span>Scan Duplicates</span>
+                    </button>
+                    <button type="button" class="btn btn-danger-outline btn-compact" onclick="purgeDuplicateLeads()">
+                      <span>Purge Marked</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="layer" style="display: flex; flex-direction: column; gap: var(--space-sm);">
+                <span class="label">Module C · Gemini AI Buyer Classification (B2B vs Individual)</span>
+                <p class="helper-text">Analyses job title, corporate vs free webmail domain, and platform metadata to separate commercial B2B importers, wholesalers, and showrooms from individual practitioners.</p>
+                <div class="btn-row">
+                  <button type="button" class="btn btn-primary" onclick="runGeminiClassificationPass()">
+                    <span>Run Gemini AI Classification</span>
+                    <i data-lucide="sparkles" width="16" height="16" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="layer">
+            <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+              <span class="label">Live Audit Diagnostics</span>
+              <h3 class="small-heading">Flagged Records &amp; AI Reasoning</h3>
+              <div id="hygiene-diagnostics" class="rule-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 4: Gmail Outreach Sender & PDF Attachments -->
+      <div id="tab-panel-outreach" class="tab-panel">
+        <div class="workbench-split">
+          <div class="layer">
+            <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+              <div>
+                <h3 class="small-heading">Gmail Outreach Sender &amp; Catalogue Attachment</h3>
+                <p class="helper-text">Send personalised B2B introductions with your product presentation PDF attached. Anti-spam rules automatically exclude invalid emails, duplicates, individual consumers, and previously contacted buyers.</p>
+              </div>
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="mail-sender">Sender Company &amp; Gmail Account</label>
+                  <input id="mail-sender" class="input-ctrl" type="text" value="Jaipur Sound &amp; Decor Exports <exports@jaipursound.example.com>" oninput="renderOutreachPreview()">
+                </div>
+                <div class="field">
+                  <label for="mail-pdf">Attach Product Presentation PDF</label>
+                  <select id="mail-pdf" class="select-ctrl" onchange="renderOutreachPreview()">
+                    <option value="Indian_Singing_Bowls_Export_Catalogue_2026.pdf (2.4 MB · 14 pages)">Indian_Singing_Bowls_Export_Catalogue_2026.pdf (2.4 MB)</option>
+                    <option value="Handcrafted_Home_Decor_Lamps_Lookbook.pdf (3.1 MB · 18 pages)">Handcrafted_Home_Decor_Lamps_Lookbook.pdf (3.1 MB)</option>
+                    <option value="Artisanal_Brassware_Wholesale_Line_Sheet.pdf (1.6 MB · 8 pages)">Artisanal_Brassware_Wholesale_Line_Sheet.pdf (1.6 MB)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="mail-custom-pdf">Or Attach Custom Local PDF Presentation</label>
+                  <input id="mail-custom-pdf" type="file" accept=".pdf,application/pdf" onchange="handleCustomPdfSelect(this)">
+                </div>
+                <div class="field">
+                  <label for="mail-batch-limit">Daily Anti-Spam Throttle (Max Emails / Wave)</label>
+                  <input id="mail-batch-limit" class="input-ctrl" type="number" min="1" max="50" value="10" oninput="renderOutreachPreview()">
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="mail-subject">Email Subject Line</label>
+                <input id="mail-subject" class="input-ctrl" type="text" value="Direct Indian Export Supply: {{product}} for {{companyName}}" oninput="renderOutreachPreview()">
+              </div>
+
+              <div class="field">
+                <label for="mail-body">Personalised Outreach Template</label>
+                <textarea id="mail-body" class="textarea-ctrl" oninput="renderOutreachPreview()">Dear {{contactName}},
+
+I came across {{companyName}} in {{city}} and noted your range in {{product}}. We manufacture and export handcrafted Indian {{product}} directly to showrooms, wholesalers, and wellness retailers across North America and the UK.
+
+I have attached our latest product presentation PDF ({{pdfName}}) detailing wholesale MOQs, acoustic/finish grades, and landed export timelines.
+
+Would you be open to reviewing our wholesale catalogue or scheduling a brief introductory call this week?
+
+Kind regards,
+Export Desk
+Jaipur Sound &amp; Decor Exports</textarea>
+              </div>
+
+              <div class="check-grid">
+                <label class="check-item">
+                  <input type="checkbox" id="guard-b2b" checked onchange="renderOutreachPreview()">
+                  <span><strong>B2B Buyers Only</strong><br><span class="helper-text">Exclude Gemini-classified Individual leads</span></span>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" id="guard-valid" checked onchange="renderOutreachPreview()">
+                  <span><strong>Valid &amp; Unique Only</strong><br><span class="helper-text">Block invalid emails, duplicates &amp; already sent</span></span>
+                </label>
+              </div>
+
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary" onclick="dispatchGmailBatch()">
+                  <span id="dispatch-btn-label">Dispatch Outreach Batch</span>
+                  <i data-lucide="send" width="16" height="16" aria-hidden="true"></i>
+                </button>
+                <span id="outreach-eligible-note" class="helper-text"></span>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+            <div class="layer">
+              <span class="label">Live Merge Preview (Next Eligible Recipient)</span>
+              <div id="email-preview-container" class="email-preview" style="margin-top: var(--space-sm);"></div>
+            </div>
+            <div class="layer">
+              <span class="label">Recent Gmail Dispatch History</span>
+              <div id="outreach-history-list" class="rule-list" style="margin-top: var(--space-sm);"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Master Buyer Database & Cold-Call Ledger -->
+    <section aria-label="Master buyer database">
+      <div class="section-head">
+        <div>
+          <h2 class="headline headline-section">Master Buyer <strong>Database &amp; Cold-Call Ledger</strong></h2>
+          <p class="helper-text">Filter, sort, select recipients for targeted Gmail campaigns, or click any row to log cold calls and inspect AI classification.</p>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-danger-outline btn-compact" onclick="clearAllLeads(this)">
+            <span>Clear All Leads</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="table-toolbar">
+        <div class="filter-pills" role="group" aria-label="Filter buyer database">
+          <button type="button" class="filter-btn is-active" id="flt-all" onclick="setTableFilter('all')">All</button>
+          <button type="button" class="filter-btn" id="flt-ready" onclick="setTableFilter('ready')">Outreach-Ready B2B</button>
+          <button type="button" class="filter-btn" id="flt-sent" onclick="setTableFilter('sent')">Emailed / Replied</button>
+          <button type="button" class="filter-btn" id="flt-duplicates" onclick="setTableFilter('duplicates')">Duplicates</button>
+          <button type="button" class="filter-btn" id="flt-invalid" onclick="setTableFilter('invalid')">Invalid / Cold-Call</button>
+          <button type="button" class="filter-btn" id="flt-individual" onclick="setTableFilter('individual')">Individual</button>
+        </div>
+        <div class="field" style="min-width: 260px;">
+          <label for="ledger-search">Search Company, Contact, City or Email</label>
+          <input id="ledger-search" class="input-ctrl" type="search" placeholder="e.g. Houston, Lighting, Singing Bowls" oninput="setTableSearch(this.value)">
+        </div>
+      </div>
+
+      <div id="ledger-container" class="ledger-layout">
+        <div id="table-region"></div>
+        <aside id="inspector-region" aria-label="Selected buyer inspector" style="display: none;"></aside>
+      </div>
+    </section>
+
+    <footer class="source-footer">
+      <span>Methodology grounded in "API Export &amp; Manual Export Tricks to Get Buyers in Different Countries" (Knowledge World).</span>
+      <span>Data persistence powered by Gemini Notebook App State · UK English</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const STATE_CITIES = {
+      'United States': {
+        'Texas': ['Houston', 'Austin', 'Dallas'],
+        'California': ['Los Angeles', 'San Francisco', 'San Diego'],
+        'New York': ['Brooklyn', 'New York City', 'Buffalo'],
+        'Colorado': ['Denver', 'Boulder'],
+        'Illinois': ['Chicago', 'Evanston'],
+        'Washington': ['Seattle', 'Tacoma']
+      },
+      'United Kingdom': {
+        'Greater London': ['London', 'Kensington', 'Camden'],
+        'Greater Manchester': ['Manchester', 'Salford'],
+        'West Midlands': ['Birmingham', 'Coventry']
+      },
+      'Canada': {
+        'Ontario': ['Toronto', 'Ottawa'],
+        'British Columbia': ['Vancouver', 'Victoria']
+      }
+    };
+
+    const DISCOVERY_TEMPLATES = [
+      { company: `Lone Star Sound Sanctuary`, contact: `Hannah Brooks`, role: `Showroom Buyer`, domain: `lonestarsound.example.com`, phone: `+1 (713) 555-0842`, source: `Google Maps`, b2b: true },
+      { company: `Gulf Coast Lighting & Decor`, contact: `Trevor Grant`, role: `Purchasing Manager`, domain: `gulfcoastlighting.example.com`, phone: `+1 (713) 555-0911`, source: `Google Search`, b2b: true },
+      { company: `Atelier Home Furnishings`, contact: `Claire Bennett`, role: `Assistant Buyer`, domain: `atelierhome.example.com`, phone: `+1 (213) 555-0640`, source: `LinkedIn`, b2b: true },
+      { company: `Pacific Rim Import Group`, contact: `Rajesh Patel`, role: `Import Manager`, domain: `pacificrimimports.example.com`, phone: `+1 (310) 555-0775`, source: `ImportYeti`, b2b: true },
+      { company: `Vibe Holistic Practitioner`, contact: `Jordan Lee`, role: `Sound Healing Practitioner`, domain: `gmail.com`, phone: `+1 (512) 555-0321`, source: `LinkedIn`, b2b: false },
+      { company: `Harbourfront Decor Co.`, contact: `Olivia Shaw`, role: `Head of Merchandising`, domain: `harbourfrontdecor.example.com`, phone: `+1 (206) 555-0499`, source: `Directories`, b2b: true },
+      { company: `Thames Wellness & Brass`, contact: `Arthur Pendelton`, role: `Director & Buyer`, domain: `thameswellness.example.co.uk`, phone: `+44 20 7946 0821`, source: `Google Maps`, b2b: true },
+      { company: `Northside Casegoods LLC`, contact: `Monica Reyes`, role: `Casegoods Buyer`, domain: `northsidecasegoods..example.com`, phone: `+1 (312) 555-0514`, source: `Directories`, b2b: true, forceInvalid: true }
+    ];
+
+    function getSeedLeads() {
+      return [
+        {
+          id: `LD-1001`,
+          company: `Lighting Plus Showroom`,
+          contact: `Robert Alvarez`,
+          role: `Showroom Manager`,
+          email: `sales@lightingplus-tx.example.com`,
+          phones: [`+1 (713) 555-0142`, `+1 (713) 555-0199`],
+          city: `Houston`,
+          state: `Texas`,
+          country: `United States`,
+          product: `Home Decor & Lamps`,
+          source: `Google Maps`,
+          emailStatus: `Valid`,
+          emailReason: `Valid syntax & corporate domain`,
+          aiClass: `B2B`,
+          aiConfidence: 96,
+          aiReason: `Commercial showroom entity with corporate domain and buyer title`,
+          isDuplicate: false,
+          duplicateOf: ``,
+          outreachStatus: `Sent`,
+          pdfAttached: `Handcrafted_Home_Decor_Lamps_Lookbook.pdf`,
+          callNotes: `Spoke with front desk; confirmed showroom buyer reviews PDFs on Tuesdays.`,
+          selected: false
+        },
+        {
+          id: `LD-1002`,
+          company: `Visual Comfort & Decor`,
+          contact: `Purchasing Desk`,
+          role: `Purchasing Department`,
+          email: `support@visualdecor-houston.example.com`,
+          phones: [`+1 (713) 555-0211`, `+1 (713) 555-0212`, `+1 (713) 555-0213`],
+          city: `Houston`,
+          state: `Texas`,
+          country: `United States`,
+          product: `Home Decor & Lamps`,
+          source: `Google Search`,
+          emailStatus: `Valid`,
+          emailReason: `Contact Us role inbox verified`,
+          aiClass: `B2B`,
+          aiConfidence: 93,
+          aiReason: `Multi-line showroom website selling comparable lighting and decor`,
+          isDuplicate: false,
+          duplicateOf: ``,
+          outreachStatus: `Pending`,
+          pdfAttached: ``,
+          callNotes: `Three lines extracted from Contact Us page for cold-calling follow-up.`,
+          selected: true
+        },
+        {
+          id: `LD-1003`,
+          company: `Bayou Zen & Sound Studio`,
+          contact: `Maya Lin`,
+          role: `Owner & Buyer`,
+          email: `hello@bayouzensound.example.com`,
+          phones: [`+1 (713) 555-0384`],
+          city: `Houston`,
+          state: `Texas`,
+          country: `United States`,
+          product: `Singing Bowls`,
+          source: `Google Maps`,
+          emailStatus: `Valid`,
+          emailReason: `Valid syntax & corporate domain`,
+          aiClass: `B2B`,
+          aiConfidence: 94,
+          aiReason: `Retail wellness studio stocking acoustic and meditation bowls`,
+          isDuplicate: false,
+          duplicateOf: ``,
+          outreachStatus: `Pending`,
+          pdfAttached: ``,
+          callNotes: ``,
+          selected: true
+        },
+        {
+          id: `LD-1004`,
+          company: `Lamps Plus`,
+          contact: `Elena Vance`,
+          role: `Senior Buyer`,
+          email: `e.vance@lampsplus-ca.example.com`,
+          phones: [`+1 (310) 555-0418`],
+          city: `Los Angeles`,
+          state: `California`,
+          country: `United States`,
+          product: `Home Decor & Lamps`,
+          source: `LinkedIn`,
+          emailStatus: `Valid`,
+          emailReason: `Direct buyer email enriched via extension`,
+          aiClass: `B2B`,
+          aiConfidence: 99,
+          aiReason: `LinkedIn title "Senior Buyer" at multi-store retail chain`,
+          isDuplicate: false,
+          duplicateOf: ``,
+          outreachStatus: `Replied`,
+          pdfAttached: `Handcrafted_Home_Decor_Lamps_Lookbook.pdf`,
+          callNotes: `Requested FOB Delhi price sheet for brass table lamps.`,
+          selected: false
+        },
+        {
+          id: `LD-1005`,
+          company: `Home Decor Factory Importers`,
+          contact: `Marcus Thorne`,
+          role: `Import Manager`,
+          email: `m.thorne@hdfimporters.example.com`,
+          phones: [`+1 (214) 555-0520`],
+          city: `Dallas`,
+          state: `Texas`,
+          country: `United States`,
+          product: `Home Decor & Lamps`,
+          source: `ImportYeti`,
+          emailStatus: `Valid`,
+          emailReason: `Valid corporate importer domain`,
+          aiClass: `B2B`,
+          aiConfidence: 98,
+          aiReason: `18 US import shipments recorded over the past 6 months`,
+          isDuplicate: false,
+          duplicateOf: ``,
+          outreachStatus: `Sent`,
+          pdfAttached: `Handcrafted_Home_Decor_Lamps_Lookbook.pdf`,
+          callNotes: `Confirmed active imports from Indian suppliers.`,
+          selected: false
+        },
+        {
+          id: `LD-1006`,
+          company: `Himalayan Resonance Shop`,
+          contact: `Daniela Ortiz`,
+          role: `Store Buyer`,
+          email: `orders@himalayanresonance.example.com`,
+          phones: [`+1 (303) 555-0671`],
+          city: `Denver`,
+          state: `Colorado`,
+          country: `United States`,
+          product: `Singing Bowls`,
+          source: `Google Search`,
+          emailStatus: `Valid`,
+          emailReason: `Valid retail domain`,
+          aiClass: `B2B`,
+          aiConfidence: 95,
+          aiReason: `Specialty brick-and-mortar retailer sourcing singing bowls`,
+          isDuplicate: false,
+          duplicateOf: ``,
+          outreachStatus: `Sent`,
+          pdfAttached: `Indian_Singing_Bowls_Export_Catalogue_2026.pdf`,
+          callNotes: ``,
+          selected: false
+        },
+        {
+          id: `LD-1007`,
+          company: `Sound Healing Practice`,
+          contact: `Priya Nair`,
+          role: `Sound Healing Practitioner`,
+          email: `priya.soundheal@gmail.com`,
+          phones: [`+1 (512) 555-0733`],
+          city: `Austin`,
+          state: `Texas`,
+          country: `United States`,
+          product: `Singing Bowls`,
+          source: `LinkedIn`,
+          emailStatus: `Valid`,
+          emailReason: `Valid personal webmail`,
+          aiClass: `Individual`,
+          aiConfidence: 91,
+          aiReason: `Individual practitioner role with free webmail domain; low wholesale volume`,
+          isDuplicate: false,
+          duplicateOf: ``,
+          outreachStatus: `Excluded`,
+          pdfAttached: ``,
+          callNotes: ``,
+          selected: false
+        },
+        {
+          id: `LD-1008`,
+          company: `Lone Star Artisanal Goods`,
+          contact: `Hannah Bell`,
+          role: `Assistant Buyer`,
+          email: `buying@lonestarartisanal..example.com`,
+          phones: [`+1 (512) 555-0819`],
+          city: `Austin`,
+          state: `Texas`,
+          country: `United States`,
+          product: `Artisanal Brassware`,
+          source: `Directories`,
+          emailStatus: `Invalid`,
+          emailReason: `Malformed domain syntax (double dot)`,
+          aiClass: `B2B`,
+          aiConfidence: 92,
+          aiReason: `Chamber of Commerce wholesaler listing; use extracted phone for cold call`,
+          isDuplicate: false,
+          duplicateOf: ``,
+          outreachStatus: `Cold-Call Only`,
+          pdfAttached: ``,
+          callNotes: `Email bounced on syntax check; queued for telephone outreach.`,
+          selected: false
+        },
+        {
+          id: `LD-1009`,
+          company: `Pacific Wellness Collective`,
+          contact: `Nathan Cole`,
+          role: `Purchaser`,
+          email: `procurement@pacificwellness.example.com`,
+          phones: [`+1 (206) 555-0944`],
+          city: `Seattle`,
+          state: `Washington`,
+          country: `United States`,
+          product: `Singing Bowls`,
+          source: `Directories`,
+          emailStatus: `Valid`,
+          emailReason: `Valid corporate domain`,
+          aiClass: `B2B`,
+          aiConfidence: 97,
+          aiReason: `Wholesale wellness distributor listed on Faire`,
+          isDuplicate: false,
+          duplicateOf: ``,
+          outreachStatus: `Pending`,
+          pdfAttached: ``,
+          callNotes: ``,
+          selected: true
+        },
+        {
+          id: `LD-1010`,
+          company: `Midwest Casegoods & Decor`,
+          contact: `Steven Kerr`,
+          role: `Casegoods Buyer`,
+          email: `sourcing@midwestcasegoods.example.com`,
+          phones: [`+1 (312) 555-0165`],
+          city: `Chicago`,
+          state: `Illinois`,
+          country: `United States`,
+          product: `Home Decor & Lamps`,
+          source: `ImportYeti`,
+          emailStatus: `Valid`,
+          emailReason: `Valid importer domain`,
+          aiClass: `B2B`,
+          aiConfidence: 98,
+          aiReason: `54 international shipments verified; high-volume B2B importer`,
+          isDuplicate: false,
+          duplicateOf: ``,
+          outreachStatus: `Pending`,
+          pdfAttached: ``,
+          callNotes: ``,
+          selected: true
+        },
+        {
+          id: `LD-1011`,
+          company: `Lighting Plus Showroom`,
+          contact: `R. Alvarez`,
+          role: `Showroom Manager`,
+          email: `sales@lightingplus-tx.example.com`,
+          phones: [`+1 (713) 555-0142`],
+          city: `Houston`,
+          state: `Texas`,
+          country: `United States`,
+          product: `Home Decor & Lamps`,
+          source: `Directories`,
+          emailStatus: `Valid`,
+          emailReason: `Valid syntax`,
+          aiClass: `B2B`,
+          aiConfidence: 96,
+          aiReason: `US Yellow Pages listing matching an existing showroom`,
+          isDuplicate: true,
+          duplicateOf: `LD-1001`,
+          outreachStatus: `Blocked (Duplicate)`,
+          pdfAttached: ``,
+          callNotes: ``,
+          selected: false
+        },
+        {
+          id: `LD-1012`,
+          company: `Brooklyn Sacred Bowls`,
+          contact: `Leah Goldstein`,
+          role: `Founder & Buyer`,
+          email: `info@brooklynsacredbowls.example.com`,
+          phones: [`+1 (718) 555-0290`],
+          city: `Brooklyn`,
+          state: `New York`,
+          country: `United States`,
+          product: `Singing Bowls`,
+          source: `Google Maps`,
+          emailStatus: `Valid`,
+          emailReason: `Valid retail domain`,
+          aiClass: `B2B`,
+          aiConfidence: 93,
+          aiReason: `Physical boutique store specialising in singing bowls`,
+          isDuplicate: false,
+          duplicateOf: ``,
+          outreachStatus: `Pending`,
+          pdfAttached: ``,
+          callNotes: ``,
+          selected: true
+        },
+        {
+          id: `LD-1013`,
+          company: `Mercer Home & Bath`,
+          contact: `Daniel Mercer`,
+          role: `Operations Assistant`,
+          email: `dmercer@temp-mail-disposable.example.org`,
+          phones: [`+1 (503) 555-0312`],
+          city: `Portland`,
+          state: `Oregon`,
+          country: `United States`,
+          product: `Home Decor & Lamps`,
+          source: `LinkedIn`,
+          emailStatus: `Invalid`,
+          emailReason: `Disposable domain flagged; blocked from outreach`,
+          aiClass: `B2B`,
+          aiConfidence: 81,
+          aiReason: `Commercial store name, but contact email is disposable`,
+          isDuplicate: false,
+          duplicateOf: ``,
+          outreachStatus: `Cold-Call Only`,
+          pdfAttached: ``,
+          callNotes: ``,
+          selected: false
+        },
+        {
+          id: `LD-1014`,
+          company: `Kensington Yoga & Sound`,
+          contact: `Charlotte Davies`,
+          role: `Studio Director`,
+          email: `buyers@kensingtonsounds.example.co.uk`,
+          phones: [`+44 20 7946 0412`],
+          city: `London`,
+          state: `Greater London`,
+          country: `United Kingdom`,
+          product: `Singing Bowls`,
+          source: `Google Maps`,
+          emailStatus: `Valid`,
+          emailReason: `Valid UK commercial domain`,
+          aiClass: `B2B`,
+          aiConfidence: 94,
+          aiReason: `Multi-room UK studio purchasing bowls for retail & classes`,
+          isDuplicate: false,
+          duplicateOf: ``,
+          outreachStatus: `Pending`,
+          pdfAttached: ``,
+          callNotes: ``,
+          selected: true
+        },
+        {
+          id: `LD-1015`,
+          company: `Freelance Meditation Coach`,
+          contact: `Sarah Jenkins`,
+          role: `Meditation Instructor`,
+          email: `sarahj.meditate@yahoo.com`,
+          phones: [],
+          city: `Phoenix`,
+          state: `Arizona`,
+          country: `United States`,
+          product: `Singing Bowls`,
+          source: `LinkedIn`,
+          emailStatus: `Valid`,
+          emailReason: `Valid consumer webmail`,
+          aiClass: `Individual`,
+          aiConfidence: 95,
+          aiReason: `Individual instructor with personal Yahoo address`,
+          isDuplicate: false,
+          duplicateOf: ``,
+          outreachStatus: `Excluded`,
+          pdfAttached: ``,
+          callNotes: ``,
+          selected: false
+        },
+        {
+          id: `LD-1016`,
+          company: `Bayou Zen & Sound Studio`,
+          contact: `Front Desk`,
+          role: `Enquiries`,
+          email: `contact@bayouzensound.example.com`,
+          phones: [`+1 (713) 555-0384`],
+          city: `Houston`,
+          state: `Texas`,
+          country: `United States`,
+          product: `Singing Bowls`,
+          source: `Directories`,
+          emailStatus: `Valid`,
+          emailReason: `Valid domain`,
+          aiClass: `B2B`,
+          aiConfidence: 90,
+          aiReason: `Yelp directory match sharing domain & telephone with LD-1003`,
+          isDuplicate: true,
+          duplicateOf: `LD-1003`,
+          outreachStatus: `Blocked (Duplicate)`,
+          pdfAttached: ``,
+          callNotes: ``,
+          selected: false
+        }
+      ];
+    }
+
+    function getSeedOutreachHistory() {
+      return [
+        { timestamp: `16 Dec 2026 · 09:42`, recipients: 3, product: `Mixed Catalogues`, pdf: `Indian_Singing_Bowls_Export_Catalogue_2026.pdf`, note: `Initial B2B wave to verified US showrooms & importers` }
+      ];
+    }
+
+    let appState = {
+      leads: getSeedLeads(),
+      outreachHistory: getSeedOutreachHistory(),
+      activeModule: `discovery`,
+      globalProduct: `ALL`,
+      tableFilter: `all`,
+      tableSearch: ``,
+      sortBy: `id`,
+      sortDir: `asc`,
+      selectedLeadId: null,
+      customPdfLabel: ``,
+      nextIdNum: 1017
+    };
+
+    let sourceChartInstance = null;
+    let statusChartInstance = null;
+
+    function getCssToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function escapeHtml(str) {
+      return String(str || ``)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function extractDomain(email) {
+      const parts = String(email || ``).toLowerCase().trim().split(`@`);
+      return parts.length === 2 ? parts[1] : ``;
+    }
+
+    function showStatus(message, tone) {
+      const banner = document.getElementById(`status-banner`);
+      const textEl = document.getElementById(`status-text`);
+      const iconEl = document.getElementById(`status-icon`);
+      if (!banner || !textEl) return;
+      banner.className = `notify-strip is-${tone || 'primary'}`;
+      textEl.textContent = message;
+      if (iconEl) {
+        const iconMap = {
+          primary: `info`,
+          positive: `check-circle-2`,
+          warning: `alert-triangle`,
+          error: `alert-octagon`
+        };
+        iconEl.setAttribute(`data-lucide`, iconMap[tone] || `info`);
+      }
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (err) {
+          // Ignore transient host persistence warnings in preview mode
+        }
+      }
+    }
+
+    function getScopedLeads() {
+      if (appState.globalProduct === `ALL`) return appState.leads;
+      return appState.leads.filter((l) => l.product === appState.globalProduct);
+    }
+
+    function isLeadOutreachReady(lead) {
+      return (
+        lead.emailStatus === `Valid` &&
+        lead.aiClass === `B2B` &&
+        !lead.isDuplicate &&
+        lead.outreachStatus !== `Sent` &&
+        lead.outreachStatus !== `Replied`
+      );
+    }
+
+    function validateEmailRecord(lead) {
+      const email = String(lead.email || ``).trim().toLowerCase();
+      if (email.includes(`..`)) {
+        return { status: `Invalid`, reason: `Malformed domain syntax (consecutive dots)` };
+      }
+      const basicRegex = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
+      if (!email || !basicRegex.test(email)) {
+        return { status: `Invalid`, reason: `Failed RFC email format check` };
+      }
+      const domain = extractDomain(email);
+      if (domain.includes(`temp-mail`) || domain.includes(`disposable`) || domain.includes(`mailinator`)) {
+        return { status: `Invalid`, reason: `Disposable email provider blocked` };
+      }
+      return { status: `Valid`, reason: `Syntax & domain checks passed` };
+    }
+
+    function classifyLeadWithGemini(lead) {
+      const role = String(lead.role || ``).toLowerCase();
+      const company = String(lead.company || ``).toLowerCase();
+      const domain = extractDomain(lead.email);
+      const freeDomains = [`gmail.com`, `yahoo.com`, `hotmail.com`, `outlook.com`, `icloud.com`];
+      const isFreeMail = freeDomains.includes(domain);
+
+      const b2bRoleSignals = [`buyer`, `purchas`, `import`, `showroom`, `manager`, `director`, `merchandising`, `sourcing`, `wholesale`, `founder`, `owner`];
+      const b2bCompanySignals = [`showroom`, `decor`, `import`, `wholesale`, `studio`, `collective`, `casegoods`, `lighting`, `store`, `shop`, `llc`, `co.`, `ltd`];
+      const indSignals = [`practitioner`, `freelance`, `instructor`, `coach`, `therapist`, `personal`];
+
+      let score = 50;
+      const reasons = [];
+
+      if (!isFreeMail && domain) {
+        score += 22;
+        reasons.push(`corporate domain (${domain})`);
+      } else if (isFreeMail) {
+        score -= 24;
+        reasons.push(`free personal webmail (${domain})`);
+      }
+
+      if (b2bRoleSignals.some((k) => role.includes(k))) {
+        score += 20;
+        reasons.push(`procurement role "${lead.role}"`);
+      }
+      if (b2bCompanySignals.some((k) => company.includes(k))) {
+        score += 12;
+        reasons.push(`commercial entity cues`);
+      }
+      if (indSignals.some((k) => role.includes(k) || company.includes(k))) {
+        score -= 28;
+        reasons.push(`individual practitioner profile`);
+      }
+      if (lead.source === `ImportYeti`) {
+        score += 14;
+        reasons.push(`verified import shipment history`);
+      }
+
+      const clamped = Math.max(55, Math.min(99, Math.abs(score - 50) + 55));
+      const aiClass = score >= 55 ? `B2B` : `Individual`;
+      const reasonText = reasons.length
+        ? `Gemini classified ${aiClass} based on ${reasons.join(`, `)}.`
+        : `Gemini classified ${aiClass} from directory metadata.`;
+
+      return { aiClass, aiConfidence: clamped, aiReason: reasonText };
+    }
+
+    function runDuplicateDetectionInternal() {
+      const seenEmails = new Map();
+      const seenDomains = new Map();
+      const seenCompanyCity = new Map();
+      const freeDomains = [`gmail.com`, `yahoo.com`, `hotmail.com`, `outlook.com`, `icloud.com`];
+      let dupeCount = 0;
+
+      appState.leads.forEach((lead) => {
+        const emailKey = String(lead.email || ``).trim().toLowerCase();
+        const domainKey = extractDomain(emailKey);
+        const compCityKey = `${String(lead.company || ``).trim().toLowerCase()}|${String(lead.city || ``).trim().toLowerCase()}`;
+
+        let matchedMaster = ``;
+        if (emailKey && seenEmails.has(emailKey)) {
+          matchedMaster = seenEmails.get(emailKey);
+        } else if (domainKey && !freeDomains.includes(domainKey) && seenDomains.has(domainKey)) {
+          matchedMaster = seenDomains.get(domainKey);
+        } else if (compCityKey !== `|` && seenCompanyCity.has(compCityKey)) {
+          matchedMaster = seenCompanyCity.get(compCityKey);
+        }
+
+        if (matchedMaster) {
+          lead.isDuplicate = true;
+          lead.duplicateOf = matchedMaster;
+          lead.outreachStatus = `Blocked (Duplicate)`;
+          dupeCount += 1;
+        } else {
+          lead.isDuplicate = false;
+          lead.duplicateOf = ``;
+          if (lead.outreachStatus === `Blocked (Duplicate)`) {
+            lead.outreachStatus = lead.emailStatus === `Invalid` ? `Cold-Call Only` : (lead.aiClass === `Individual` ? `Excluded` : `Pending`);
+          }
+          if (emailKey) seenEmails.set(emailKey, lead.id);
+          if (domainKey && !freeDomains.includes(domainKey)) seenDomains.set(domainKey, lead.id);
+          if (compCityKey !== `|`) seenCompanyCity.set(compCityKey, lead.id);
+        }
+      });
+      return dupeCount;
+    }
+
+    function renderAll() {
+      renderKpis();
+      renderCharts();
+      renderHygieneDiagnostics();
+      renderOutreachPreview();
+      renderOutreachHistory();
+      renderLedgerTable();
+      renderInspector();
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderKpis() {
+      const leads = getScopedLeads();
+      const total = leads.length;
+      const ready = leads.filter(isLeadOutreachReady).length;
+      const dupes = leads.filter((l) => l.isDuplicate).length;
+      const filtered = leads.filter((l) => l.emailStatus === `Invalid` || l.aiClass === `Individual`).length;
+      const sent = leads.filter((l) => l.outreachStatus === `Sent` || l.outreachStatus === `Replied`).length;
+      const phones = leads.reduce((acc, l) => acc + (Array.isArray(l.phones) ? l.phones.length : 0), 0);
+
+      const setTxt = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = String(val);
+      };
+
+      setTxt(`kpi-total`, total);
+      setTxt(`kpi-ready`, ready);
+      setTxt(`kpi-dupes`, dupes);
+      setTxt(`kpi-filtered`, filtered);
+      setTxt(`kpi-sent`, sent);
+      setTxt(`kpi-phones`, phones);
+
+      const scopeLabel = document.getElementById(`analytics-scope-label`);
+      if (scopeLabel) {
+        scopeLabel.textContent = appState.globalProduct === `ALL`
+          ? `Scope: All Export Categories (${total} records)`
+          : `Scope: ${appState.globalProduct} (${total} records)`;
+      }
+    }
+
+    function renderCharts() {
+      if (typeof Chart === `undefined`) return;
+      const leads = getScopedLeads();
+
+      const cPrimary = getCssToken(`--data-1`);
+      const cPurple = getCssToken(`--data-2`);
+      const cTeal = getCssToken(`--data-3`);
+      const cMagenta = getCssToken(`--data-4`);
+      const cContext = getCssToken(`--data-context`);
+      const cGrid = getCssToken(`--outline-variant`);
+      const cInk = getCssToken(`--on-surface`);
+      const cMuted = getCssToken(`--on-surface-variant`);
+      const cGreen = getCssToken(`--positive`);
+      const cRed = getCssToken(`--error`);
+      const cFontLabel = getCssToken(`--font-label`);
+
+      // Chart 1: Discovery Yield by Source
+      const sources = [`Google Maps`, `Google Search`, `LinkedIn`, `ImportYeti`, `Directories`, `CSV Upload`];
+      const totalBySource = sources.map((s) => leads.filter((l) => l.source === s).length);
+      const b2bValidBySource = sources.map((s) => leads.filter((l) => l.source === s && l.emailStatus === `Valid` && l.aiClass === `B2B` && !l.isDuplicate).length);
+
+      const srcCanvas = document.getElementById(`source-chart`);
+      if (srcCanvas) {
+        if (sourceChartInstance) sourceChartInstance.destroy();
+        sourceChartInstance = new Chart(srcCanvas, {
+          type: `bar`,
+          data: {
+            labels: sources,
+            datasets: [
+              {
+                label: `Discovered Leads`,
+                data: totalBySource,
+                backgroundColor: cContext,
+                borderRadius: 0
+              },
+              {
+                label: `Verified Unique B2B`,
+                data: b2bValidBySource,
+                backgroundColor: cPrimary,
+                borderRadius: 0
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: `top`,
+                align: `start`,
+                labels: {
+                  boxWidth: 12,
+                  boxHeight: 12,
+                  color: cInk,
+                  font: { family: cFontLabel, size: 11 }
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: { color: cMuted, font: { family: cFontLabel, size: 11 } }
+              },
+              y: {
+                beginAtZero: true,
+                ticks: { stepSize: 1, color: cMuted, font: { family: cFontLabel, size: 11 } },
+                grid: { color: cGrid }
+              }
+            }
+          }
+        });
+      }
+
+      // Chart 2: Pipeline Hygiene & Classification Breakdown
+      const statusCanvas = document.getElementById(`status-chart`);
+      if (statusCanvas) {
+        const categories = [
+          `Outreach-Ready B2B`,
+          `Emailed / Replied`,
+          `Duplicates Blocked`,
+          `Invalid (Cold-Call)`,
+          `Individual (Excluded)`
+        ];
+        const counts = [
+          leads.filter(isLeadOutreachReady).length,
+          leads.filter((l) => l.outreachStatus === `Sent` || l.outreachStatus === `Replied`).length,
+          leads.filter((l) => l.isDuplicate).length,
+          leads.filter((l) => !l.isDuplicate && l.emailStatus === `Invalid`).length,
+          leads.filter((l) => !l.isDuplicate && l.emailStatus === `Valid` && l.aiClass === `Individual`).length
+        ];
+        if (statusChartInstance) statusChartInstance.destroy();
+        statusChartInstance = new Chart(statusCanvas, {
+          type: `bar`,
+          data: {
+            labels: categories,
+            datasets: [
+              {
+                label: `Lead Records`,
+                data: counts,
+                backgroundColor: [cPrimary, cGreen, cPurple, cRed, cMagenta],
+                borderRadius: 0
+              }
+            ]
+          },
+          options: {
+            indexAxis: `y`,
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false }
+            },
+            scales: {
+              x: {
+                beginAtZero: true,
+                ticks: { stepSize: 1, color: cMuted, font: { family: cFontLabel, size: 11 } },
+                grid: { color: cGrid }
+              },
+              y: {
+                grid: { display: false },
+                ticks: { color: cInk, font: { family: cFontLabel, size: 11 } }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    function renderHygieneDiagnostics() {
+      const container = document.getElementById(`hygiene-diagnostics`);
+      if (!container) return;
+      const flagged = appState.leads.filter((l) => l.emailStatus === `Invalid` || l.isDuplicate || l.aiClass === `Individual`);
+      if (!flagged.length) {
+        container.innerHTML = `<p class="helper-text">All current records passed validation, uniqueness, and B2B checks.</p>`;
+        return;
+      }
+      container.innerHTML = flagged.slice(0, 6).map((l) => {
+        let tagHtml = `<span class="tag tag-amber">Individual</span>`;
+        let detail = l.aiReason;
+        if (l.isDuplicate) {
+          tagHtml = `<span class="tag tag-blue">Duplicate of ${escapeHtml(l.duplicateOf)}</span>`;
+          detail = `Matched email or domain against ${escapeHtml(l.duplicateOf)}.`;
+        } else if (l.emailStatus === `Invalid`) {
+          tagHtml = `<span class="tag tag-red">Invalid Email</span>`;
+          detail = `${escapeHtml(l.emailReason)} — ${l.phones.length ? `Use ${escapeHtml(l.phones[0])} for cold calling` : `No phone fallback`}.`;
+        }
+        return `
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+              <strong>${escapeHtml(l.company)} (${escapeHtml(l.contact)})</strong>
+              ${tagHtml}
+            </div>
+            <p class="helper-text">${escapeHtml(detail)}</p>
+          </div>
+        `;
+      }).join(``);
+    }
+
+    function getOutreachQueue() {
+      const guardB2b = document.getElementById(`guard-b2b`) ? document.getElementById(`guard-b2b`).checked : true;
+      const guardValid = document.getElementById(`guard-valid`) ? document.getElementById(`guard-valid`).checked : true;
+      const limitInput = document.getElementById(`mail-batch-limit`);
+      const limit = Math.max(1, Math.min(50, Number(limitInput ? limitInput.value : 10) || 10));
+
+      const scoped = getScopedLeads();
+      let candidates = scoped.filter((l) => l.selected && l.outreachStatus !== `Sent` && l.outreachStatus !== `Replied`);
+      if (!candidates.length) {
+        candidates = scoped.filter((l) => l.outreachStatus !== `Sent` && l.outreachStatus !== `Replied`);
+      }
+
+      const eligible = candidates.filter((l) => {
+        if (guardValid && (l.emailStatus !== `Valid` || l.isDuplicate)) return false;
+        if (guardB2b && l.aiClass !== `B2B`) return false;
+        return true;
+      });
+      return eligible.slice(0, limit);
+    }
+
+    function renderOutreachPreview() {
+      const previewEl = document.getElementById(`email-preview-container`);
+      const noteEl = document.getElementById(`outreach-eligible-note`);
+      const btnLabel = document.getElementById(`dispatch-btn-label`);
+      if (!previewEl) return;
+
+      const queue = getOutreachQueue();
+      const sample = queue[0] || getScopedLeads().find((l) => l.aiClass === `B2B` && l.emailStatus === `Valid`) || appState.leads[0];
+
+      const senderVal = document.getElementById(`mail-sender`) ? document.getElementById(`mail-sender`).value : ``;
+      const pdfSelect = document.getElementById(`mail-pdf`) ? document.getElementById(`mail-pdf`).value : ``;
+      const pdfName = appState.customPdfLabel || pdfSelect;
+      const subjTpl = document.getElementById(`mail-subject`) ? document.getElementById(`mail-subject`).value : ``;
+      const bodyTpl = document.getElementById(`mail-body`) ? document.getElementById(`mail-body`).value : ``;
+
+      const applyTokens = (txt, lead) => {
+        if (!lead) return txt;
+        return txt
+          .replace(/\{\{contactName\}\}/g, lead.contact || `Purchasing Team`)
+          .replace(/\{\{companyName\}\}/g, lead.company || `your showroom`)
+          .replace(/\{\{city\}\}/g, lead.city || `your city`)
+          .replace(/\{\{product\}\}/g, lead.product || `Home Decor`)
+          .replace(/\{\{pdfName\}\}/g, pdfName);
+      };
+
+      if (sample) {
+        previewEl.innerHTML = `
+          <div class="email-preview-meta">
+            <div><span class="label">From:</span> <span class="mono-num">${escapeHtml(senderVal)}</span></div>
+            <div><span class="label">To:</span> <span class="mono-num">${escapeHtml(sample.email)}</span></div>
+            <div><span class="label">Subject:</span> <strong>${escapeHtml(applyTokens(subjTpl, sample))}</strong></div>
+            <div><span class="label">Attachment:</span> <span class="tag tag-blue">${escapeHtml(pdfName)}</span></div>
+          </div>
+          <div class="email-preview-body">${escapeHtml(applyTokens(bodyTpl, sample))}</div>
+        `;
+      } else {
+        previewEl.innerHTML = `<p class="helper-text">No buyer records available to preview.</p>`;
+      }
+
+      if (noteEl) {
+        noteEl.textContent = `${queue.length} eligible B2B recipient(s) queued after anti-spam & duplicate checks.`;
+      }
+      if (btnLabel) {
+        btnLabel.textContent = queue.length ? `Dispatch to ${queue.length} Buyer(s)` : `No Eligible Buyers Queued`;
+      }
+    }
+
+    function renderOutreachHistory() {
+      const container = document.getElementById(`outreach-history-list`);
+      if (!container) return;
+      if (!appState.outreachHistory.length) {
+        container.innerHTML = `<p class="helper-text">No Gmail campaigns dispatched yet.</p>`;
+        return;
+      }
+      container.innerHTML = appState.outreachHistory.slice(0, 5).map((item) => `
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+            <span class="mono-num" style="font-size: 0.8125rem;">${escapeHtml(item.timestamp)}</span>
+            <span class="tag tag-green">${item.recipients} Sent</span>
+          </div>
+          <p class="helper-text" style="margin-top: var(--space-xs);">Attachment: <strong>${escapeHtml(item.pdf)}</strong> · ${escapeHtml(item.note)}</p>
+        </div>
+      `).join(``);
+    }
+
+    function getFilteredSortedLeads() {
+      const scoped = getScopedLeads();
+      const q = appState.tableSearch.trim().toLowerCase();
+
+      const filtered = scoped.filter((lead) => {
+        if (appState.tableFilter === `ready` && !isLeadOutreachReady(lead)) return false;
+        if (appState.tableFilter === `sent` && lead.outreachStatus !== `Sent` && lead.outreachStatus !== `Replied`) return false;
+        if (appState.tableFilter === `duplicates` && !lead.isDuplicate) return false;
+        if (appState.tableFilter === `invalid` && lead.emailStatus !== `Invalid`) return false;
+        if (appState.tableFilter === `individual` && lead.aiClass !== `Individual`) return false;
+
+        if (q) {
+          const haystack = `${lead.company} ${lead.contact} ${lead.role} ${lead.email} ${lead.city} ${lead.state} ${lead.product} ${lead.source}`.toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const dir = appState.sortDir === `asc` ? 1 : -1;
+      return filtered.slice().sort((a, b) => {
+        if (appState.sortBy === `aiConfidence`) {
+          return (a.aiConfidence - b.aiConfidence) * dir;
+        }
+        const av = String(a[appState.sortBy] || ``).toLowerCase();
+        const bv = String(b[appState.sortBy] || ``).toLowerCase();
+        return av.localeCompare(bv) * dir;
+      });
+    }
+
+    function renderLedgerTable() {
+      const container = document.getElementById(`table-region`);
+      if (!container) return;
+
+      const rows = getFilteredSortedLeads();
+      if (!appState.leads.length) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <span class="label">Database Empty</span>
+            <h3 class="small-heading">No buyer leads currently loaded</h3>
+            <p class="helper-text">Run an automated buyer discovery sweep, upload a CSV lead list, or restore the sample US &amp; UK home decor buyer dataset.</p>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" onclick="restoreSeedDataset()">Load Sample Export Buyers</button>
+              <button type="button" class="btn btn-secondary" onclick="switchModuleTab('discovery')">Open Discovery Runner</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (!rows.length) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <span class="label">No Matching Leads</span>
+            <h3 class="small-heading">Your current search or filter returned zero buyers</h3>
+            <p class="helper-text">Clear your search query or switch back to "All" to inspect all ${appState.leads.length} discovered records.</p>
+            <button type="button" class="btn btn-secondary" onclick="clearFilters()">Reset Filters</button>
+          </div>
+        `;
+        return;
+      }
+
+      const sortArrow = (col) => appState.sortBy === col ? (appState.sortDir === `asc` ? `↑` : `↓`) : ``;
+
+      const bodyHtml = rows.map((lead) => {
+        const isSelectedRow = appState.selectedLeadId === lead.id;
+        const emailBadge = lead.emailStatus === `Valid`
+          ? `<span class="tag tag-green">Valid</span>`
+          : `<span class="tag tag-red">Invalid</span>`;
+        const aiBadge = lead.aiClass === `B2B`
+          ? `<span class="tag tag-blue">B2B · ${lead.aiConfidence}%</span>`
+          : `<span class="tag tag-amber">Individual · ${lead.aiConfidence}%</span>`;
+
+        let statusBadge = `<span class="tag tag-neutral">${escapeHtml(lead.outreachStatus)}</span>`;
+        if (lead.outreachStatus === `Sent` || lead.outreachStatus === `Replied`) {
+          statusBadge = `<span class="tag tag-green">${escapeHtml(lead.outreachStatus)}</span>`;
+        } else if (lead.isDuplicate) {
+          statusBadge = `<span class="tag tag-red">Duplicate (${escapeHtml(lead.duplicateOf)})</span>`;
+        } else if (lead.outreachStatus === `Cold-Call Only`) {
+          statusBadge = `<span class="tag tag-amber">Cold-Call Only</span>`;
+        }
+
+        const phoneDisplay = lead.phones && lead.phones.length
+          ? `${escapeHtml(lead.phones[0])}${lead.phones.length > 1 ? ` (+${lead.phones.length - 1})` : ``}`
+          : `—`;
+
+        return `
+          <tr class="${isSelectedRow ? 'is-selected' : ''}" onclick="selectLeadRow('${escapeHtml(lead.id)}')">
+            <td onclick="event.stopPropagation()">
+              <input type="checkbox" aria-label="Select ${escapeHtml(lead.company)}" ${lead.selected ? 'checked' : ''} onchange="toggleLeadSelection('${escapeHtml(lead.id)}', this.checked)">
+            </td>
+            <td>
+              <strong>${escapeHtml(lead.company)}</strong><br>
+              <span class="helper-text">${escapeHtml(lead.contact)} · ${escapeHtml(lead.role)}</span>
+            </td>
+            <td>
+              <span>${escapeHtml(lead.city)}, ${escapeHtml(lead.state)}</span><br>
+              <span class="helper-text">${escapeHtml(lead.country)}</span>
+            </td>
+            <td>
+              <span class="tag tag-neutral">${escapeHtml(lead.source)}</span><br>
+              <span class="helper-text">${escapeHtml(lead.product)}</span>
+            </td>
+            <td>
+              <div style="display: flex; flex-direction: column; gap: var(--space-xs);">
+                <span class="mono-num" style="font-size: 0.8125rem; word-break: break-all;">${escapeHtml(lead.email)}</span>
+                <div>${emailBadge}</div>
+              </div>
+            </td>
+            <td class="mono-num" style="font-size: 0.8125rem;">${phoneDisplay}</td>
+            <td>${aiBadge}</td>
+            <td>${statusBadge}</td>
+          </tr>
+        `;
+      }).join(``);
+
+      container.innerHTML = `
+        <div class="table-scroll">
+          <table class="carbon-table">
+            <thead>
+              <tr>
+                <th style="width: 36px;"><input type="checkbox" aria-label="Select all visible leads" onchange="toggleAllVisible(this.checked)"></th>
+                <th><button type="button" class="sort-trigger" onclick="sortTableBy('company')">Company &amp; Buyer ${sortArrow('company')}</button></th>
+                <th><button type="button" class="sort-trigger" onclick="sortTableBy('city')">Location ${sortArrow('city')}</button></th>
+                <th><button type="button" class="sort-trigger" onclick="sortTableBy('source')">Source &amp; Product ${sortArrow('source')}</button></th>
+                <th>Extracted Email &amp; Validation</th>
+                <th>Cold-Call Line</th>
+                <th><button type="button" class="sort-trigger" onclick="sortTableBy('aiConfidence')">Gemini AI ${sortArrow('aiConfidence')}</button></th>
+                <th><button type="button" class="sort-trigger" onclick="sortTableBy('outreachStatus')">Outreach Status ${sortArrow('outreachStatus')}</button></th>
+              </tr>
+            </thead>
+            <tbody>${bodyHtml}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderInspector() {
+      const layout = document.getElementById(`ledger-container`);
+      const panel = document.getElementById(`inspector-region`);
+      if (!layout || !panel) return;
+
+      const lead = appState.leads.find((l) => l.id === appState.selectedLeadId);
+      if (!lead) {
+        layout.classList.remove(`has-inspector`);
+        panel.style.display = `none`;
+        panel.innerHTML = ``;
+        return;
+      }
+
+      layout.classList.add(`has-inspector`);
+      panel.style.display = `block`;
+
+      const phonesHtml = lead.phones && lead.phones.length
+        ? lead.phones.map((p) => `<div class="mono-num" style="font-size: 0.875rem;">${escapeHtml(p)}</div>`).join(``)
+        : `<span class="helper-text">No telephone extracted</span>`;
+
+      panel.innerHTML = `
+        <div class="inspector-card">
+          <div style="display: flex; justify-content: space-between; align-items: start; gap: var(--space-sm);">
+            <div>
+              <span class="label">Record ${escapeHtml(lead.id)} · ${escapeHtml(lead.source)}</span>
+              <h3 class="small-heading" style="margin-top: var(--space-xs);">${escapeHtml(lead.company)}</h3>
+            </div>
+            <button type="button" class="btn btn-ghost btn-compact" aria-label="Close inspector" onclick="closeInspector()">
+              <i data-lucide="x" width="16" height="16" aria-hidden="true"></i>
+            </button>
+          </div>
+
+          <div class="inspector-grid">
+            <div>
+              <span class="label">Contact &amp; Role</span>
+              <div>${escapeHtml(lead.contact)}</div>
+              <div class="helper-text">${escapeHtml(lead.role)}</div>
+            </div>
+            <div>
+              <span class="label">Target Market</span>
+              <div>${escapeHtml(lead.city)}, ${escapeHtml(lead.state)}</div>
+              <div class="helper-text">${escapeHtml(lead.country)}</div>
+            </div>
+          </div>
+
+          <div>
+            <span class="label">Email Verification</span>
+            <div class="mono-num" style="font-size: 0.875rem; word-break: break-all;">${escapeHtml(lead.email)}</div>
+            <p class="helper-text">${escapeHtml(lead.emailStatus)} — ${escapeHtml(lead.emailReason)}</p>
+          </div>
+
+          <div>
+            <span class="label">Extracted Phone Lines (Cold Calling)</span>
+            ${phonesHtml}
+          </div>
+
+          <div class="layer">
+            <span class="label">Gemini AI Buyer Classification</span>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: var(--space-xs);">
+              <strong>${escapeHtml(lead.aiClass)} (${lead.aiConfidence}% confidence)</strong>
+              <button type="button" class="btn btn-secondary btn-compact" onclick="toggleLeadAiClass('${escapeHtml(lead.id)}')">
+                Override to ${lead.aiClass === 'B2B' ? 'Individual' : 'B2B'}
+              </button>
+            </div>
+            <p class="helper-text" style="margin-top: var(--space-xs);">${escapeHtml(lead.aiReason)}</p>
+          </div>
+
+          <div class="field">
+            <label for="inspector-call-notes">Cold-Call &amp; Follow-Up Notes</label>
+            <textarea id="inspector-call-notes" class="textarea-ctrl" style="min-height: 84px;" placeholder="Log telephone outcome or direct buyer email shared...">${escapeHtml(lead.callNotes)}</textarea>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary btn-compact" onclick="saveLeadCallNote('${escapeHtml(lead.id)}')">Save Note</button>
+            <button type="button" class="btn btn-secondary btn-compact" onclick="markLeadReplied('${escapeHtml(lead.id)}')">Mark Buyer Replied</button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* Interactive Handlers (hoisted function declarations) */
+    function switchModuleTab(moduleName) {
+      appState.activeModule = moduleName;
+      const tabs = [`discovery`, `upload`, `hygiene`, `outreach`];
+      tabs.forEach((t) => {
+        const btn = document.getElementById(`tab-btn-${t}`);
+        const panel = document.getElementById(`tab-panel-${t}`);
+        const active = t === moduleName;
+        if (btn) {
+          btn.classList.toggle(`is-active`, active);
+          btn.setAttribute(`aria-selected`, active ? `true` : `false`);
+        }
+        if (panel) panel.classList.toggle(`is-active`, active);
+      });
+      persistState();
+    }
+
+    function updateDiscoveryStates(country) {
+      const stateSel = document.getElementById(`disc-state`);
+      if (!stateSel) return;
+      const statesObj = STATE_CITIES[country] || {};
+      const keys = Object.keys(statesObj);
+      stateSel.innerHTML = keys.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join(``);
+      updateDiscoveryCities(keys[0] || ``);
+    }
+
+    function updateDiscoveryCities(stateName) {
+      const countrySel = document.getElementById(`disc-country`);
+      const citySel = document.getElementById(`disc-city`);
+      if (!countrySel || !citySel) return;
+      const cities = (STATE_CITIES[countrySel.value] && STATE_CITIES[countrySel.value][stateName]) || [];
+      citySel.innerHTML = cities.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join(``);
+    }
+
+    function runAutomatedDiscovery() {
+      const country = document.getElementById(`disc-country`) ? document.getElementById(`disc-country`).value : `United States`;
+      const state = document.getElementById(`disc-state`) ? document.getElementById(`disc-state`).value : `Texas`;
+      const city = document.getElementById(`disc-city`) ? document.getElementById(`disc-city`).value : `Houston`;
+      const product = document.getElementById(`disc-product`) ? document.getElementById(`disc-product`).value : `Singing Bowls`;
+
+      const enabledSources = [];
+      if (document.getElementById(`src-google`) && document.getElementById(`src-google`).checked) {
+        enabledSources.push(`Google Maps`, `Google Search`);
+      }
+      if (document.getElementById(`src-linkedin`) && document.getElementById(`src-linkedin`).checked) {
+        enabledSources.push(`LinkedIn`);
+      }
+      if (document.getElementById(`src-importyeti`) && document.getElementById(`src-importyeti`).checked) {
+        enabledSources.push(`ImportYeti`);
+      }
+      if (document.getElementById(`src-directories`) && document.getElementById(`src-directories`).checked) {
+        enabledSources.push(`Directories`);
+      }
+
+      if (!enabledSources.length) {
+        showStatus(`Select at least one discovery platform (Google, LinkedIn, ImportYeti, or Directories) before running a sweep.`, `warning`);
+        return;
+      }
+
+      const matchingTemplates = DISCOVERY_TEMPLATES.filter((t) => enabledSources.includes(t.source));
+      const pool = matchingTemplates.length ? matchingTemplates : DISCOVERY_TEMPLATES;
+      const added = [];
+
+      for (let i = 0; i < 3; i += 1) {
+        const tpl = pool[(appState.nextIdNum + i) % pool.length];
+        const newId = `LD-${appState.nextIdNum}`;
+        appState.nextIdNum += 1;
+        const prefix = tpl.contact.toLowerCase().split(` `)[0] || `buying`;
+        const email = `${prefix}.${city.toLowerCase().replace(/\s+/g, '')}@${tpl.domain}`;
+        const lead = {
+          id: newId,
+          company: `${tpl.company} (${city})`,
+          contact: tpl.contact,
+          role: tpl.role,
+          email: email,
+          phones: [tpl.phone],
+          city: city,
+          state: state,
+          country: country,
+          product: product,
+          source: tpl.source,
+          emailStatus: `Valid`,
+          emailReason: `Pending check`,
+          aiClass: `B2B`,
+          aiConfidence: 85,
+          aiReason: `Pending Gemini AI scan`,
+          isDuplicate: false,
+          duplicateOf: ``,
+          outreachStatus: `Pending`,
+          pdfAttached: ``,
+          callNotes: ``,
+          selected: true
+        };
+
+        const val = validateEmailRecord(lead);
+        lead.emailStatus = val.status;
+        lead.emailReason = val.reason;
+
+        const ai = classifyLeadWithGemini(lead);
+        lead.aiClass = ai.aiClass;
+        lead.aiConfidence = ai.aiConfidence;
+        lead.aiReason = ai.aiReason;
+
+        if (lead.emailStatus === `Invalid`) lead.outreachStatus = `Cold-Call Only`;
+        else if (lead.aiClass === `Individual`) lead.outreachStatus = `Excluded`;
+
+        appState.leads.unshift(lead);
+        added.push(lead);
+      }
+
+      const dupes = runDuplicateDetectionInternal();
+      const fb = document.getElementById(`discovery-feedback`);
+      if (fb) fb.textContent = `Extracted ${added.length} new prospects in ${city}, ${state}.`;
+      showStatus(`Discovery sweep complete for ${city}, ${state} (${product}): extracted ${added.length} leads; ${dupes} total duplicate(s) flagged across database.`, `positive`);
+      renderAll();
+      persistState();
+    }
+
+    function handleLeadFileSelect(input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const text = String(ev.target && ev.target.result ? ev.target.result : ``);
+        if (file.name.toLowerCase().endsWith(`.json`)) {
+          try {
+            const parsed = JSON.parse(text);
+            const arr = Array.isArray(parsed) ? parsed : (parsed.leads || []);
+            importStructuredLeads(arr, `Uploaded JSON (${file.name})`);
+          } catch (err) {
+            showStatus(`Could not parse JSON lead file: please check valid JSON array formatting.`, `error`);
+          }
+        } else {
+          const box = document.getElementById(`raw-csv-paste`);
+          if (box) box.value = text;
+          extractAndImportCsvText(file.name);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function loadSampleCsvIntoBox() {
+      const box = document.getElementById(`raw-csv-paste`);
+      if (!box) return;
+      box.value = `Company,Contact,Role,Email,Phone,City,State,Country,Product,Source
+Sedona Sacred Sounds,Karen White,Store Buyer,purchasing@sedonasacred.example.com,+1 (928) 555-0412,Sedona,Arizona,United States,Singing Bowls,CSV Upload
+Austin Brass & Decor,Greg Miller,Showroom Owner,orders@austinbrassdecor.example.com,+1 (512) 555-0688,Austin,Texas,United States,Artisanal Brassware,CSV Upload
+Denver Yoga Collective,Amy Chen,Sound Healing Practitioner,amy.yoga.denver@gmail.com,+1 (303) 555-0190,Denver,Colorado,United States,Singing Bowls,CSV Upload
+Lighting Plus Showroom,R. Alvarez,Showroom Manager,sales@lightingplus-tx.example.com,+1 (713) 555-0142,Houston,Texas,United States,Home Decor & Lamps,CSV Upload`;
+      showStatus(`Sample Trade Show CSV loaded into extractor. Click "Extract & Import Leads" to ingest.`, `primary`);
+    }
+
+    function parseCsvLine(line) {
+      const result = [];
+      let cur = ``;
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i += 1) {
+        const ch = line[i];
+        if (ch === `"`) {
+          inQuotes = !inQuotes;
+        } else if (ch === `,` && !inQuotes) {
+          result.push(cur.trim());
+          cur = ``;
+        } else {
+          cur += ch;
+        }
+      }
+      result.push(cur.trim());
+      return result;
+    }
+
+    function extractAndImportCsvText(fileLabel) {
+      const box = document.getElementById(`raw-csv-paste`);
+      const raw = box ? box.value.trim() : ``;
+      if (!raw) {
+        showStatus(`Paste CSV rows or load the sample trade show CSV before extracting.`, `warning`);
+        return;
+      }
+
+      const lines = raw.split(/\r?\n/).filter((l) => l.trim());
+      if (lines.length < 2) {
+        showStatus(`CSV requires a header row and at least one buyer record.`, `error`);
+        return;
+      }
+
+      const headers = parseCsvLine(lines[0]).map((h) => h.toLowerCase());
+      const records = [];
+      for (let i = 1; i < lines.length; i += 1) {
+        const cols = parseCsvLine(lines[i]);
+        const rowObj = {};
+        headers.forEach((h, idx) => {
+          rowObj[h] = cols[idx] || ``;
+        });
+        records.push({
+          company: rowObj.company || rowObj.showroom || `Imported Business`,
+          contact: rowObj.contact || rowObj.name || `Buyer`,
+          role: rowObj.role || rowObj.title || `Buyer`,
+          email: rowObj.email || ``,
+          phone: rowObj.phone || rowObj.telephone || ``,
+          city: rowObj.city || `Houston`,
+          state: rowObj.state || `Texas`,
+          country: rowObj.country || `United States`,
+          product: rowObj.product || `Singing Bowls`,
+          source: rowObj.source || `CSV Upload`
+        });
+      }
+
+      importStructuredLeads(records, fileLabel || `CSV Paste`);
+    }
+
+    function importStructuredLeads(records, originLabel) {
+      if (!records.length) {
+        showStatus(`No valid records found in ${originLabel}.`, `warning`);
+        return;
+      }
+
+      let validNew = 0;
+      let phoneExtracted = 0;
+      records.forEach((r) => {
+        const newId = `LD-${appState.nextIdNum}`;
+        appState.nextIdNum += 1;
+        const phones = r.phone ? [String(r.phone)] : [];
+        if (phones.length) phoneExtracted += 1;
+
+        const lead = {
+          id: newId,
+          company: r.company || `Unknown Buyer`,
+          contact: r.contact || `Purchasing Desk`,
+          role: r.role || `Buyer`,
+          email: r.email || ``,
+          phones: phones,
+          city: r.city || `Unknown`,
+          state: r.state || `—`,
+          country: r.country || `United States`,
+          product: r.product || `Singing Bowls`,
+          source: `CSV Upload`,
+          emailStatus: `Valid`,
+          emailReason: ``,
+          aiClass: `B2B`,
+          aiConfidence: 85,
+          aiReason: ``,
+          isDuplicate: false,
+          duplicateOf: ``,
+          outreachStatus: `Pending`,
+          pdfAttached: ``,
+          callNotes: ``,
+          selected: true
+        };
+
+        const v = validateEmailRecord(lead);
+        lead.emailStatus = v.status;
+        lead.emailReason = v.reason;
+        if (v.status === `Valid`) validNew += 1;
+
+        const ai = classifyLeadWithGemini(lead);
+        lead.aiClass = ai.aiClass;
+        lead.aiConfidence = ai.aiConfidence;
+        lead.aiReason = ai.aiReason;
+
+        if (lead.emailStatus === `Invalid`) lead.outreachStatus = `Cold-Call Only`;
+        else if (lead.aiClass === `Individual`) lead.outreachStatus = `Excluded`;
+
+        appState.leads.unshift(lead);
+      });
+
+      const totalDupes = runDuplicateDetectionInternal();
+      const summaryEl = document.getElementById(`extraction-summary`);
+      if (summaryEl) {
+        summaryEl.innerHTML = `
+          <div><strong>Source:</strong> ${escapeHtml(originLabel)}</div>
+          <div><strong>Records Extracted:</strong> ${records.length} lead(s)</div>
+          <div><strong>Emails Validated:</strong> ${validNew} valid · ${records.length - validNew} invalid</div>
+          <div><strong>Cold-Call Phone Numbers Parsed:</strong> ${phoneExtracted}</div>
+          <div><strong>Total Pipeline Duplicates Flagged:</strong> ${totalDupes}</div>
+        `;
+      }
+
+      showStatus(`Extracted ${records.length} lead(s) from ${originLabel} into pipeline.`, `positive`);
+      renderAll();
+      persistState();
+    }
+
+    function runEmailValidationPass() {
+      let validCount = 0;
+      let invalidCount = 0;
+      appState.leads.forEach((lead) => {
+        const res = validateEmailRecord(lead);
+        lead.emailStatus = res.status;
+        lead.emailReason = res.reason;
+        if (res.status === `Invalid`) {
+          invalidCount += 1;
+          if (!lead.isDuplicate) lead.outreachStatus = `Cold-Call Only`;
+        } else {
+          validCount += 1;
+        }
+      });
+      showStatus(`Email validation complete: ${validCount} valid addresses, ${invalidCount} invalid addresses diverted to cold-calling.`, invalidCount ? `warning` : `positive`);
+      renderAll();
+      persistState();
+    }
+
+    function runDuplicateDetectionPass() {
+      const dupes = runDuplicateDetectionInternal();
+      showStatus(`Duplicate scan finished: ${dupes} duplicate record(s) blocked by email, corporate domain, or company + city match.`, dupes ? `warning` : `positive`);
+      renderAll();
+      persistState();
+    }
+
+    function purgeDuplicateLeads() {
+      const before = appState.leads.length;
+      appState.leads = appState.leads.filter((l) => !l.isDuplicate);
+      const removed = before - appState.leads.length;
+      if (appState.selectedLeadId && !appState.leads.some((l) => l.id === appState.selectedLeadId)) {
+        appState.selectedLeadId = null;
+      }
+      showStatus(removed ? `Purged ${removed} duplicate lead record(s) from database.` : `No duplicate records left to purge.`, removed ? `positive` : `primary`);
+      renderAll();
+      persistState();
+    }
+
+    function runGeminiClassificationPass() {
+      let b2bCount = 0;
+      let indCount = 0;
+      appState.leads.forEach((lead) => {
+        const ai = classifyLeadWithGemini(lead);
+        lead.aiClass = ai.aiClass;
+        lead.aiConfidence = ai.aiConfidence;
+        lead.aiReason = ai.aiReason;
+        if (ai.aiClass === `B2B`) {
+          b2bCount += 1;
+          if (lead.outreachStatus === `Excluded`) lead.outreachStatus = `Pending`;
+        } else {
+          indCount += 1;
+          if (!lead.isDuplicate && lead.emailStatus === `Valid` && lead.outreachStatus === `Pending`) {
+            lead.outreachStatus = `Excluded`;
+          }
+        }
+      });
+      showStatus(`Gemini AI classified ${b2bCount} commercial B2B buyer(s) and excluded ${indCount} individual consumer profile(s).`, `positive`);
+      renderAll();
+      persistState();
+    }
+
+    function runFullAutomationPipeline() {
+      runEmailValidationPass();
+      runGeminiClassificationPass();
+      const dupes = runDuplicateDetectionInternal();
+      const ready = getScopedLeads().filter(isLeadOutreachReady).length;
+      showStatus(`Full pipeline complete: ${ready} unique, validated B2B buyer(s) ready for Gmail outreach; ${dupes} duplicate(s) blocked.`, `positive`);
+      renderAll();
+      persistState();
+    }
+
+    function handleCustomPdfSelect(input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      const kb = Math.max(1, Math.round(file.size / 1024));
+      appState.customPdfLabel = `${file.name} (${kb} KB)`;
+      renderOutreachPreview();
+      showStatus(`Attached custom presentation PDF: ${appState.customPdfLabel}.`, `positive`);
+      persistState();
+    }
+
+    function dispatchGmailBatch() {
+      const queue = getOutreachQueue();
+      if (!queue.length) {
+        showStatus(`No eligible B2B buyers queued. Select pending valid B2B leads in the database or run discovery first.`, `warning`);
+        return;
+      }
+
+      const pdfSelect = document.getElementById(`mail-pdf`) ? document.getElementById(`mail-pdf`).value : `Product_Catalogue.pdf`;
+      const pdfName = appState.customPdfLabel || pdfSelect;
+      const cleanPdf = pdfName.split(` (`)[0];
+
+      queue.forEach((lead) => {
+        lead.outreachStatus = `Sent`;
+        lead.pdfAttached = cleanPdf;
+        lead.selected = false;
+      });
+
+      const now = new Date();
+      const stamp = `16 Dec 2026 · ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      appState.outreachHistory.unshift({
+        timestamp: stamp,
+        recipients: queue.length,
+        product: appState.globalProduct === `ALL` ? `Multi-Category` : appState.globalProduct,
+        pdf: cleanPdf,
+        note: `Dispatched to ${queue.map((q) => q.company).slice(0, 2).join(`, `)}${queue.length > 2 ? ` + ${queue.length - 2} more` : ``}`
+      });
+
+      showStatus(`Gmail batch dispatched to ${queue.length} verified B2B buyer(s) with ${cleanPdf} attached.`, `positive`);
+      renderAll();
+      persistState();
+    }
+
+    function setGlobalProductFilter(val) {
+      appState.globalProduct = val;
+      renderAll();
+      persistState();
+    }
+
+    function setTableFilter(flt) {
+      appState.tableFilter = flt;
+      const ids = [`all`, `ready`, `sent`, `duplicates`, `invalid`, `individual`];
+      ids.forEach((k) => {
+        const btn = document.getElementById(`flt-${k}`);
+        if (btn) btn.classList.toggle(`is-active`, k === flt);
+      });
+      renderLedgerTable();
+      persistState();
+    }
+
+    function setTableSearch(val) {
+      appState.tableSearch = val;
+      renderLedgerTable();
+    }
+
+    function clearFilters() {
+      appState.tableFilter = `all`;
+      appState.tableSearch = ``;
+      const searchInput = document.getElementById(`ledger-search`);
+      if (searchInput) searchInput.value = ``;
+      setTableFilter(`all`);
+    }
+
+    function sortTableBy(col) {
+      if (appState.sortBy === col) {
+        appState.sortDir = appState.sortDir === `asc` ? `desc` : `asc`;
+      } else {
+        appState.sortBy = col;
+        appState.sortDir = `asc`;
+      }
+      renderLedgerTable();
+    }
+
+    function toggleLeadSelection(id, checked) {
+      const lead = appState.leads.find((l) => l.id === id);
+      if (!lead) return;
+      lead.selected = Boolean(checked);
+      renderOutreachPreview();
+      persistState();
+    }
+
+    function toggleAllVisible(checked) {
+      const visible = getFilteredSortedLeads();
+      visible.forEach((l) => {
+        l.selected = Boolean(checked);
+      });
+      renderLedgerTable();
+      renderOutreachPreview();
+      persistState();
+    }
+
+    function selectLeadRow(id) {
+      appState.selectedLeadId = appState.selectedLeadId === id ? null : id;
+      renderLedgerTable();
+      renderInspector();
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function closeInspector() {
+      appState.selectedLeadId = null;
+      renderLedgerTable();
+      renderInspector();
+    }
+
+    function toggleLeadAiClass(id) {
+      const lead = appState.leads.find((l) => l.id === id);
+      if (!lead) return;
+      lead.aiClass = lead.aiClass === `B2B` ? `Individual` : `B2B`;
+      lead.aiConfidence = 100;
+      lead.aiReason = `Manually verified & overridden by export operator.`;
+      if (!lead.isDuplicate && lead.emailStatus === `Valid` && lead.outreachStatus !== `Sent` && lead.outreachStatus !== `Replied`) {
+        lead.outreachStatus = lead.aiClass === `B2B` ? `Pending` : `Excluded`;
+      }
+      showStatus(`Updated ${lead.company} classification to ${lead.aiClass}.`, `primary`);
+      renderAll();
+      persistState();
+    }
+
+    function saveLeadCallNote(id) {
+      const lead = appState.leads.find((l) => l.id === id);
+      const box = document.getElementById(`inspector-call-notes`);
+      if (!lead || !box) return;
+      lead.callNotes = box.value.trim();
+      showStatus(`Saved cold-call note for ${lead.company}.`, `positive`);
+      persistState();
+    }
+
+    function markLeadReplied(id) {
+      const lead = appState.leads.find((l) => l.id === id);
+      if (!lead) return;
+      lead.outreachStatus = `Replied`;
+      showStatus(`Marked ${lead.company} as Replied in outreach ledger.`, `positive`);
+      renderAll();
+      persistState();
+    }
+
+    function clearAllLeads(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        const span = btn.querySelector(`span`);
+        if (span) span.textContent = `Confirm Clear All`;
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        const span = btn.querySelector(`span`);
+        if (span) span.textContent = `Clear All Leads`;
+      }
+      appState.leads = [];
+      appState.selectedLeadId = null;
+      showStatus(`Cleared all leads from workspace. Use Discovery or Upload to rebuild your buyer list.`, `warning`);
+      renderAll();
+      persistState();
+    }
+
+    function restoreSeedDataset() {
+      appState.leads = getSeedLeads();
+      appState.outreachHistory = getSeedOutreachHistory();
+      appState.selectedLeadId = null;
+      showStatus(`Restored 16 sample US & UK export buyer prospects.`, `positive`);
+      renderAll();
+      persistState();
+    }
+
+    function resetDemoState(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        const span = btn.querySelector(`span`);
+        if (span) span.textContent = `Confirm Reset`;
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        const span = btn.querySelector(`span`);
+        if (span) span.textContent = `Reset Demo Data`;
+      }
+      appState.leads = getSeedLeads();
+      appState.outreachHistory = getSeedOutreachHistory();
+      appState.globalProduct = `ALL`;
+      appState.tableFilter = `all`;
+      appState.tableSearch = ``;
+      appState.selectedLeadId = null;
+      appState.customPdfLabel = ``;
+      const gp = document.getElementById(`global-product-filter`);
+      if (gp) gp.value = `ALL`;
+      const ls = document.getElementById(`ledger-search`);
+      if (ls) ls.value = ``;
+      setTableFilter(`all`);
+      showStatus(`Workspace reset to initial export pipeline dataset.`, `primary`);
+      renderAll();
+      persistState();
+    }
+
+    function exportCleanCsv() {
+      const ready = getScopedLeads().filter((l) => l.emailStatus === `Valid` && l.aiClass === `B2B` && !l.isDuplicate);
+      if (!ready.length) {
+        showStatus(`No clean B2B buyer rows available to export for this filter.`, `warning`);
+        return;
+      }
+      const esc = (v) => `"${String(v || ``).replace(/"/g, `""`)}"`;
+      const header = [`ID`, `Company`, `Contact`, `Role`, `Email`, `Phones`, `City`, `State`, `Country`, `Product`, `Source`, `AIClass`, `OutreachStatus`].join(`,`);
+      const body = ready.map((l) => [
+        esc(l.id), esc(l.company), esc(l.contact), esc(l.role), esc(l.email),
+        esc((l.phones || []).join(`; `)), esc(l.city), esc(l.state), esc(l.country),
+        esc(l.product), esc(l.source), esc(l.aiClass), esc(l.outreachStatus)
+      ].join(`,`)).join(`\n`);
+
+      const csvContent = `${header}\n${body}`;
+      const filename = `export_b2b_buyers_${new Date().toISOString().slice(0, 10)}.csv`;
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: csvContent,
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename: filename
+        });
+      } else {
+        const blob = new Blob([csvContent], { type: `text/csv;charset=utf-8;` });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement(`a`);
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+      showStatus(`Exported ${ready.length} verified unique B2B buyer(s) to ${filename}.`, `positive`);
+    }
+
+    async function initApp() {
+      updateDiscoveryStates(`United States`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && Array.isArray(saved.leads)) {
+            appState = Object.assign(appState, saved);
+          }
+        } catch (err) {
+          // Proceed with initial seed dataset if no saved state exists
+        }
+      }
+
+      const gp = document.getElementById(`global-product-filter`);
+      if (gp) gp.value = appState.globalProduct || `ALL`;
+      switchModuleTab(appState.activeModule || `discovery`);
+      setTableFilter(appState.tableFilter || `all`);
+      renderAll();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
